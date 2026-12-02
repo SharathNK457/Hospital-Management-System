@@ -4,7 +4,7 @@ const form = document.getElementById("patientForm");
 const tableBody = document.getElementById("patientTable");
 
 // Show alert message with working close button
-function showAlert()message, type = "success") {
+function showAlert(message, type = "success") {
     const alertBox = document.getElementById("alertBox");
 
     alertBox.innerHTML = `
