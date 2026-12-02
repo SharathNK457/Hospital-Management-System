@@ -4,16 +4,14 @@ const API = "/api/v1/patients";
 const form = document.getElementById("patientForm");
 const tableBody = document.getElementById("patientTable");
 
-// Show alert message with working close button
+// Show alert message
 function showAlert(message, type = "success") {
     const alertBox = document.getElementById("alertBox");
 
     alertBox.innerHTML = `
-        <div class="alert alert-${type} alert-dismissible fade show"
-             role="alert">
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
             ${escapeHtml(message)}
-            <button type="button"
-                    class="btn-close"
+            <button type="button" class="btn-close"
                     aria-label="Close"
                     onclick="this.parentElement.remove()">
             </button>
@@ -34,9 +32,14 @@ function escapeHtml(value) {
 
 // API request
 async function request(url, options = {}) {
-    const response = await fetch(url, options);
+    const response = await fetch(url, {
+        ...options,
+        cache: "no-store"
+    });
 
-    if (response.status === 204) return null;
+    if (response.status === 204) {
+        return null;
+    }
 
     const data = await response.json().catch(() => ({}));
 
@@ -63,23 +66,33 @@ function payload() {
 // Load all patients
 async function loadPatients() {
     try {
-        renderPatients(await request(API));
+        const patients = await request(API);
+        renderPatients(patients);
     } catch (error) {
         showAlert(error.message, "danger");
     }
 }
 
-// Display patients in table
+// Display patients with continuous numbering
 function renderPatients(patients) {
-
-    if (!patients.length) {
-        tableBody.innerHTML =
-            '<tr><td colspan="9" class="text-center">No patient records found</td></tr>';
+    if (!patients || patients.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center">
+                    No patient records found
+                </td>
+            </tr>
+        `;
         return;
     }
 
-    // Display continuous numbers without changing actual database IDs
-    tableBody.innerHTML = patients.map((p, index) => `
+    // Sort patients by actual database ID
+    const sortedPatients = [...patients].sort(
+        (a, b) => Number(a.patientId) - Number(b.patientId)
+    );
+
+    // Display row numbers as 1, 2, 3, 4...
+    tableBody.innerHTML = sortedPatients.map((p, index) => `
         <tr>
             <td>${index + 1}</td>
             <td>${escapeHtml(p.patientName)}</td>
@@ -120,18 +133,19 @@ form.addEventListener("submit", async event => {
         });
 
         showAlert(
-            id ? "Patient updated successfully" : "Patient added successfully"
+            id ? "Patient updated successfully" :
+                 "Patient added successfully"
         );
 
         resetForm();
-        loadPatients();
+        await loadPatients();
 
     } catch (error) {
         showAlert(error.message, "danger");
     }
 });
 
-// Edit patient
+// Edit patient using actual database ID
 async function editPatient(id) {
     try {
         const p = await request(`${API}/${id}`);
@@ -159,9 +173,11 @@ async function editPatient(id) {
     }
 }
 
-// Delete patient
+// Delete patient using actual database ID
 async function deletePatient(id) {
-    if (!confirm("Are you sure you want to delete this patient?")) return;
+    if (!confirm("Are you sure you want to delete this patient?")) {
+        return;
+    }
 
     try {
         await request(`${API}/${id}`, {
@@ -170,7 +186,7 @@ async function deletePatient(id) {
 
         showAlert("Patient deleted successfully");
 
-        // Reload table and update displayed numbers
+        // Reload records and reset displayed numbers
         await loadPatients();
 
     } catch (error) {
@@ -194,9 +210,9 @@ function renderReport(data) {
 
     if (!Array.isArray(data)) {
         output.innerHTML = `
-            <pre class="bg-light p-3 rounded">
-${escapeHtml(JSON.stringify(data, null, 2))}
-            </pre>
+            <pre class="bg-light p-3 rounded">${escapeHtml(
+                JSON.stringify(data, null, 2)
+            )}</pre>
         `;
 
     } else if (!data.length) {
@@ -209,7 +225,7 @@ ${escapeHtml(JSON.stringify(data, null, 2))}
                 <table class="table table-bordered table-sm">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>No.</th>
                             <th>Name</th>
                             <th>Age</th>
                             <th>Ailment</th>
@@ -218,7 +234,6 @@ ${escapeHtml(JSON.stringify(data, null, 2))}
                             <th>Admission</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         ${data.map((p, index) => `
                             <tr>
