@@ -1,6 +1,16 @@
-body { background: #f4f7fb; }
-.navbar { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-.card { border: 0; }
-.card-header { background: #fff; }
-.table { font-size: .9rem; }
-.action-btn { margin: 2px; }
+/* Fix patient table visibility */
+#patientTable {
+    display: table-row-group !important;
+    visibility: visible !important;
+    height: auto !important;
+}
+
+#patientTable tr {
+    display: table-row !important;
+    visibility: visible !important;
+}
+
+#patientTable td {
+    display: table-cell !important;
+    visibility: visible !important;
+}
