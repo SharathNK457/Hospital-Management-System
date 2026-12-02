@@ -3,17 +3,16 @@ const API = "/api/v1/patients";
 
 const form = document.getElementById("patientForm");
 const tableBody = document.getElementById("patientTable");
+const alertBox = document.getElementById("alertBox");
+const reportOutput = document.getElementById("reportOutput");
 
-// Show alert messages
+// Show messages
 function showAlert(message, type = "success") {
-    const alertBox = document.getElementById("alertBox");
-
     alertBox.innerHTML = `
         <div class="alert alert-${type} alert-dismissible fade show" role="alert">
             ${escapeHtml(message)}
             <button type="button" class="btn-close"
-                    aria-label="Close"
-                    onclick="this.parentElement.remove()">
+                    data-bs-dismiss="alert" aria-label="Close">
             </button>
         </div>
     `;
@@ -34,55 +33,42 @@ function escapeHtml(value) {
 async function request(url, options = {}) {
     const response = await fetch(url, {
         ...options,
-        cache: "no-store"
+        cache: "no-store",
+        headers: {
+            ...(options.headers || {})
+        }
     });
 
     if (response.status === 204) {
         return null;
     }
 
-    const data = await response.json().catch(() => ({}));
+    const text = await response.text();
+
+    let data;
+    try {
+        data = text ? JSON.parse(text) : null;
+    } catch {
+        throw new Error("Invalid response received from server");
+    }
 
     if (!response.ok) {
-        throw new Error(data.message || `Request failed (${response.status})`);
+        throw new Error(
+            data?.message || data?.error || `Server error: ${response.status}`
+        );
     }
 
     return data;
 }
 
-// Get patient form data
-function payload() {
-    return {
-        patientName: document.getElementById("patientName").value.trim(),
-        age: Number(document.getElementById("age").value),
-        gender: document.getElementById("gender").value,
-        admissionDate: document.getElementById("admissionDate").value,
-        ailment: document.getElementById("ailment").value.trim(),
-        assignedDoctor: document.getElementById("assignedDoctor").value.trim(),
-        department: document.getElementById("department").value
-    };
-}
-
-// Load all patients
-async function loadPatients() {
-    try {
-        const patients = await request(API);
-
-        if (!Array.isArray(patients)) {
-            throw new Error("Invalid patient data received from server");
-        }
-
-        renderPatients(patients);
-
-    } catch (error) {
-        console.error("Error loading patients:", error);
-        showAlert(error.message, "danger");
-    }
-}
-
-// Display all patients with continuous numbering
+// Display patients
 function renderPatients(patients) {
-    if (!patients || patients.length === 0) {
+    if (!tableBody) {
+        console.error("Patient table not found!");
+        return;
+    }
+
+    if (!Array.isArray(patients) || patients.length === 0) {
         tableBody.innerHTML = `
             <tr>
                 <td colspan="9" class="text-center">
@@ -93,11 +79,7 @@ function renderPatients(patients) {
         return;
     }
 
-    const sortedPatients = [...patients].sort(
-        (a, b) => Number(a.patientId) - Number(b.patientId)
-    );
-
-    tableBody.innerHTML = sortedPatients.map((p, index) => `
+    tableBody.innerHTML = patients.map((p, index) => `
         <tr>
             <td>${index + 1}</td>
             <td>${escapeHtml(p.patientName)}</td>
@@ -109,14 +91,14 @@ function renderPatients(patients) {
             <td>${escapeHtml(p.department)}</td>
             <td>
                 <button type="button"
-                        class="btn btn-sm btn-warning action-btn"
-                        onclick="editPatient(${Number(p.patientId)})">
+                    class="btn btn-sm btn-warning mb-1"
+                    onclick="editPatient(${Number(p.patientId)})">
                     Edit
                 </button>
 
                 <button type="button"
-                        class="btn btn-sm btn-danger action-btn"
-                        onclick="deletePatient(${Number(p.patientId)})">
+                    class="btn btn-sm btn-danger mb-1"
+                    onclick="deletePatient(${Number(p.patientId)})">
                     Delete
                 </button>
             </td>
@@ -124,8 +106,56 @@ function renderPatients(patients) {
     `).join("");
 }
 
+// Load all patients
+async function loadPatients() {
+    try {
+        console.log("Loading patients...");
+
+        const patients = await request(API);
+
+        if (!Array.isArray(patients)) {
+            throw new Error("Patient data is not in the expected format");
+        }
+
+        renderPatients(patients);
+
+        showAlert(
+            `${patients.length} patient record(s) loaded successfully`,
+            "success"
+        );
+
+        console.log("Patients loaded:", patients);
+
+    } catch (error) {
+        console.error("Patient loading error:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center text-danger">
+                    Unable to load patient records.
+                </td>
+            </tr>
+        `;
+
+        showAlert(error.message, "danger");
+    }
+}
+
+// Get form data
+function getPayload() {
+    return {
+        patientName: document.getElementById("patientName").value.trim(),
+        age: Number(document.getElementById("age").value),
+        gender: document.getElementById("gender").value,
+        admissionDate: document.getElementById("admissionDate").value,
+        ailment: document.getElementById("ailment").value.trim(),
+        assignedDoctor: document.getElementById("assignedDoctor").value.trim(),
+        department: document.getElementById("department").value
+    };
+}
+
 // Add or update patient
-form.addEventListener("submit", async event => {
+form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const id = document.getElementById("patientId").value;
@@ -136,7 +166,7 @@ form.addEventListener("submit", async event => {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(payload())
+            body: JSON.stringify(getPayload())
         });
 
         showAlert(
@@ -148,7 +178,6 @@ form.addEventListener("submit", async event => {
         await loadPatients();
 
     } catch (error) {
-        console.error(error);
         showAlert(error.message, "danger");
     }
 });
@@ -171,13 +200,9 @@ async function editPatient(id) {
         document.getElementById("saveButton").textContent = "Update Patient";
         document.getElementById("cancelEdit").hidden = false;
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
     } catch (error) {
-        console.error(error);
         showAlert(error.message, "danger");
     }
 }
@@ -197,7 +222,6 @@ async function deletePatient(id) {
         await loadPatients();
 
     } catch (error) {
-        console.error(error);
         showAlert(error.message, "danger");
     }
 }
@@ -212,21 +236,19 @@ function resetForm() {
     document.getElementById("cancelEdit").hidden = true;
 }
 
-// Render reports
+// Report display
 function renderReport(data) {
-    const output = document.getElementById("reportOutput");
-
     if (!Array.isArray(data)) {
-        output.innerHTML = `
-            <pre class="bg-light p-3 rounded">${escapeHtml(
+        reportOutput.innerHTML = `
+            <pre class="bg-light p-3">${escapeHtml(
                 JSON.stringify(data, null, 2)
             )}</pre>
         `;
         return;
     }
 
-    if (!data.length) {
-        output.innerHTML = `
+    if (data.length === 0) {
+        reportOutput.innerHTML = `
             <div class="alert alert-info">
                 No matching patients found.
             </div>
@@ -234,9 +256,9 @@ function renderReport(data) {
         return;
     }
 
-    output.innerHTML = `
+    reportOutput.innerHTML = `
         <div class="table-responsive">
-            <table class="table table-bordered table-striped table-sm">
+            <table class="table table-bordered table-striped">
                 <thead>
                     <tr>
                         <th>No.</th>
@@ -245,10 +267,9 @@ function renderReport(data) {
                         <th>Ailment</th>
                         <th>Doctor</th>
                         <th>Department</th>
-                        <th>Admission</th>
+                        <th>Admission Date</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     ${data.map((p, index) => `
                         <tr>
@@ -272,14 +293,12 @@ async function runReport(url) {
     try {
         const data = await request(url);
         renderReport(data);
-
     } catch (error) {
-        console.error(error);
         showAlert(error.message, "danger");
     }
 }
 
-// Admission date report
+// Admission report
 document.getElementById("dateReport").addEventListener("click", () => {
     const start = document.getElementById("reportStart").value;
     const end = document.getElementById("reportEnd").value;
@@ -317,22 +336,19 @@ document.getElementById("doctorReport").addEventListener("click", () => {
     runReport(`${API}/reports/doctor?${new URLSearchParams({ doctor })}`);
 });
 
-// Doctor-wise count
+// Doctor count
 document.getElementById("doctorCountReport").addEventListener("click", () => {
     runReport(`${API}/reports/doctor-count`);
 });
 
-// Department-wise count
+// Department count
 document.getElementById("departmentCountReport").addEventListener("click", () => {
     runReport(`${API}/reports/department-count`);
 });
 
 // Show all patients
 document.getElementById("showAll").addEventListener("click", async () => {
-    alert("Show All Patients button clicked!");
-
-    document.getElementById("reportOutput").innerHTML = "";
-
+    reportOutput.innerHTML = "";
     await loadPatients();
 });
 
@@ -343,4 +359,5 @@ document.getElementById("refreshButton").addEventListener("click", loadPatients)
 document.getElementById("cancelEdit").addEventListener("click", resetForm);
 
 // Initial loading
+console.log("Hospital Management System JavaScript loaded");
 loadPatients();
