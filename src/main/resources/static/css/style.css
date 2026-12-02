@@ -1,16 +1,41 @@
-/* Fix patient table visibility */
-#patientTable {
-    display: table-row-group !important;
-    visibility: visible !important;
-    height: auto !important;
+/* Increase overall interface size */
+html {
+    font-size: 18px;
 }
 
-#patientTable tr {
-    display: table-row !important;
-    visibility: visible !important;
+body {
+    zoom: 1.1;
 }
 
-#patientTable td {
-    display: table-cell !important;
-    visibility: visible !important;
+/* Increase main content width */
+.container {
+    max-width: 1400px !important;
+    width: 95%;
+}
+
+/* Increase heading size */
+h1 {
+    font-size: 32px;
+}
+
+h2 {
+    font-size: 26px;
+}
+
+/* Increase form and table text */
+.form-control,
+.form-select,
+.btn,
+.table {
+    font-size: 16px;
+}
+
+/* Increase input and button height */
+.form-control,
+.form-select {
+    padding: 10px;
+}
+
+.btn {
+    padding: 10px 18px;
 }
