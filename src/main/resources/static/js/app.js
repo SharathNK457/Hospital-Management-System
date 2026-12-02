@@ -60,11 +60,42 @@ function payload() {
 }
 
 // Load all patients
+// Load all patients
 async function loadPatients() {
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="9" class="text-center">Loading...</td>
+        </tr>
+    `;
+
     try {
-        renderPatients(await request(API));
+        const patients = await request(API);
+
+        if (!Array.isArray(patients)) {
+            throw new Error("Invalid patient data received from server");
+        }
+
+        if (patients.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="text-center">No patients found</td>
+                </tr>
+            `;
+            return;
+        }
+
+        renderPatients(patients);
+
     } catch (error) {
-        showAlert(error.message, "danger");
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center text-danger">
+                    Failed to load patient records: ${escapeHtml(error.message)}
+                </td>
+            </tr>
+        `;
+
+        console.error("Patient loading error:", error);
     }
 }
 
