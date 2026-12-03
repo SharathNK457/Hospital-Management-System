@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -72,10 +71,16 @@
 
                             <div class="mb-3">
                                 <label class="form-label" for="assignedDoctor">Assigned Doctor</label>
-                                <input class="form-control" id="assignedDoctor" maxlength="100" required>
+                                <select class="form-select" id="assignedDoctor" required>
+                                    <option value="">Choose...</option>
+                                    <option>Dr. Anil</option>
+                                    <option>Dr. Kumar</option>
+                                    <option>Dr. Meena</option>
+                                    <option>Dr. Sharath</option>
+                                </select>
                             </div>
 
-                            <!-- New Department Field -->
+                            <!-- Department Field -->
                             <div class="mb-3">
                                 <label class="form-label" for="department">Department</label>
                                 <select class="form-select" id="department" required>
@@ -205,7 +210,7 @@
                         </button>
                     </div>
 
-                    <!-- New Department Count Button -->
+                    <!-- Department Count Button -->
                     <div class="col-md-3">
                         <button class="btn btn-outline-success w-100" id="departmentCountReport">
                             Patient Count by Department
