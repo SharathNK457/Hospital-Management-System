@@ -141,6 +141,11 @@ http://localhost:8081/
 ```
 
 ## Screenshots
+<img width="1891" height="922" alt="image" src="https://github.com/user-attachments/assets/c7f67225-ad6d-4d07-bbd8-390dade0c113" />
+<img width="538" height="918" alt="image" src="https://github.com/user-attachments/assets/1cc6d681-9611-452e-8d54-dac6c971bdd2" />
+<img width="1517" height="498" alt="image" src="https://github.com/user-attachments/assets/163fee51-2256-4661-a1b6-871ca774eb96" />
+
+
 
 ### Application UI
 
