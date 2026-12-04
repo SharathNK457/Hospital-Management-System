@@ -109,6 +109,46 @@ For deployment, database connection details are configured using Railway environ
 - Maven
 - MySQL Server
 - Git
+  
+### Project Folder Structure
+hospital-management-system/
+├── pom.xml
+├── README.md
+├── .gitignore
+├── .classpath
+├── .project
+│
+├── src/
+│   ├── main/
+│   │   ├── java/com/example/hospital/
+│   │   │   ├── HospitalManagementApplication.java
+│   │   │   ├── controller/
+│   │   │   │   ├── PatientController.java
+│   │   │   │   └── GlobalExceptionHandler.java
+│   │   │   ├── dto/
+│   │   │   │   └── PatientDTO.java
+│   │   │   ├── entity/
+│   │   │   │   └── Patient.java
+│   │   │   ├── repository/
+│   │   │   │   └── PatientRepository.java
+│   │   │   └── service/
+│   │   │       ├── PatientService.java
+│   │   │       └── PatientServiceImpl.java
+│   │   │
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── schema.sql
+│   │       └── static/
+│   │           ├── index.html
+│   │           ├── css/
+│   │           │   └── style.css
+│   │           └── js/
+│   │               └── app.js
+│   │
+│   └── test/
+│       └── java/
+│
+└── target/
 
 ### Steps
 
