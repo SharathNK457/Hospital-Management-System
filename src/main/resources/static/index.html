@@ -1,12 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Hospital Management System</title>
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=5">
 </head>
@@ -39,68 +38,129 @@
 
                             <input type="hidden" id="patientId">
 
+                            <!-- Patient Name -->
                             <div class="mb-3">
                                 <label class="form-label" for="patientName">Patient Name</label>
-                                <input class="form-control" id="patientName" maxlength="100" required>
+                                <input class="form-control"
+                                       type="text"
+                                       id="patientName"
+                                       maxlength="100"
+                                       oninput="this.value = this.value.replace(/[^A-Za-z ]/g, '')"
+                                       title="Enter letters only. Numbers are not allowed."
+                                       required>
                             </div>
 
+                            <!-- Age -->
                             <div class="mb-3">
                                 <label class="form-label" for="age">Age</label>
-                                <input class="form-control" type="number" id="age" min="0" max="120" required>
+                                <input class="form-control"
+                                       type="number"
+                                       id="age"
+                                       min="0"
+                                       max="120"
+                                       required>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label" for="gender">Gender</label>
-                                <select class="form-select" id="gender" required>
-                                    <option value="">Choose...</option>
-                                    <option>Male</option>
-                                    <option>Female</option>
-                                    <option>Other</option>
-                                </select>
-                            </div>
+                            <!-- Gender -->
+							<!-- Gender Radio Buttons -->
+							<div class="mb-3">
+							    <label class="form-label">Gender</label>
 
+							    <div class="form-check">
+							        <input class="form-check-input"
+							               type="radio"
+							               name="gender"
+							               id="male"
+							               value="Male"
+							               required>
+							        <label class="form-check-label" for="male">Male</label>
+							    </div>
+
+							    <div class="form-check">
+							        <input class="form-check-input"
+							               type="radio"
+							               name="gender"
+							               id="female"
+							               value="Female">
+							        <label class="form-check-label" for="female">Female</label>
+							    </div>
+
+							    <div class="form-check">
+							        <input class="form-check-input"
+							               type="radio"
+							               name="gender"
+							               id="other"
+							               value="Other">
+							        <label class="form-check-label" for="other">Other</label>
+							    </div>
+							</div>
+                            <!-- Admission Date -->
                             <div class="mb-3">
                                 <label class="form-label" for="admissionDate">Admission Date</label>
-                                <input class="form-control" type="date" id="admissionDate" required>
+                                <input class="form-control"
+                                       type="date"
+                                       id="admissionDate"
+                                       required>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label" for="ailment">Ailment</label>
-                                <input class="form-control" id="ailment" maxlength="255" required>
-                            </div>
+                            <!-- Ailment -->
+							<!-- Ailment Dropdown -->
+							<div class="mb-3">
+							    <label class="form-label" for="ailment">Ailment</label>
 
+							    <select class="form-select" id="ailment" required>
+							        <option value="">Select Ailment</option>
+							        <option value="Fever">Fever</option>
+							        <option value="Cold">Cold</option>
+							        <option value="Cough">Cough</option>
+							        <option value="Headache">Headache</option>
+							        <option value="Diabetes">Diabetes</option>
+							        <option value="Hypertension">Hypertension</option>
+							        <option value="Asthma">Asthma</option>
+							        <option value="Heart Disease">Heart Disease</option>
+							        <option value="Other">Other</option>
+							    </select>
+							</div>
+
+                            <!-- Assigned Doctor -->
                             <div class="mb-3">
                                 <label class="form-label" for="assignedDoctor">Assigned Doctor</label>
                                 <select class="form-select" id="assignedDoctor" required>
-                                    <option value="">Choose...</option>
-                                    <option>Dr. Anil</option>
-                                    <option>Dr. Kumar</option>
-                                    <option>Dr. Meena</option>
-                                    <option>Dr. Sharath</option>
+                                    <option value="">Choose Doctor...</option>
+                                    <option value="Dr. Anil">Dr. Anil</option>
+                                    <option value="Dr. Kumar">Dr. Kumar</option>
+                                    <option value="Dr. Meena">Dr. Meena</option>
+                                    <option value="dr sharath">Dr. Sharath</option>
                                 </select>
                             </div>
 
-                            <!-- Department Field -->
+                            <!-- Department -->
                             <div class="mb-3">
                                 <label class="form-label" for="department">Department</label>
                                 <select class="form-select" id="department" required>
                                     <option value="">Choose Department...</option>
-                                    <option>Cardiology</option>
-                                    <option>Neurology</option>
-                                    <option>Orthopedics</option>
-                                    <option>General Medicine</option>
-                                    <option>Pediatrics</option>
-                                    <option>Dermatology</option>
-                                    <option>Gynecology</option>
-                                    <option>Emergency</option>
+                                    <option value="Cardiology">Cardiology</option>
+                                    <option value="Neurology">Neurology</option>
+                                    <option value="Orthopedics">Orthopedics</option>
+                                    <option value="General Medicine">General Medicine</option>
+                                    <option value="Pediatrics">Pediatrics</option>
+                                    <option value="Dermatology">Dermatology</option>
+                                    <option value="Gynecology">Gynecology</option>
+                                    <option value="Emergency">Emergency</option>
                                 </select>
                             </div>
 
-                            <button class="btn btn-primary" type="submit" id="saveButton">
+                            <!-- Buttons -->
+                            <button class="btn btn-primary"
+                                    type="submit"
+                                    id="saveButton">
                                 Add Patient
                             </button>
 
-                            <button class="btn btn-outline-secondary" type="button" id="cancelEdit" hidden>
+                            <button class="btn btn-outline-secondary"
+                                    type="button"
+                                    id="cancelEdit"
+                                    hidden>
                                 Cancel
                             </button>
 
@@ -116,6 +176,7 @@
 
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <span class="fw-semibold">Patient Records</span>
+
                         <button class="btn btn-sm btn-outline-primary" id="refreshButton">
                             Refresh
                         </button>
@@ -166,25 +227,31 @@
 
                 <div class="row g-3 align-items-end">
 
+                    <!-- Admission Start -->
                     <div class="col-md-3">
                         <label class="form-label" for="reportStart">Admission start</label>
                         <input type="date" class="form-control" id="reportStart">
                     </div>
 
+                    <!-- Admission End -->
                     <div class="col-md-3">
                         <label class="form-label" for="reportEnd">Admission end</label>
                         <input type="date" class="form-control" id="reportEnd">
                     </div>
 
+                    <!-- Date Report -->
                     <div class="col-md-2">
                         <button class="btn btn-outline-primary w-100" id="dateReport">
                             By Dates
                         </button>
                     </div>
 
+                    <!-- Ailment Report -->
                     <div class="col-md-2">
                         <label class="form-label" for="reportAilment">Ailment</label>
-                        <input class="form-control" id="reportAilment" placeholder="e.g. fever">
+                        <input class="form-control"
+                               id="reportAilment"
+                               placeholder="e.g. fever">
                     </div>
 
                     <div class="col-md-2">
@@ -193,30 +260,45 @@
                         </button>
                     </div>
 
-                    <div class="col-md-3">
-                        <label class="form-label" for="reportDoctor">Doctor</label>
-                        <input class="form-control" id="reportDoctor" placeholder="Doctor name">
-                    </div>
-
+                    <!-- Doctor Report -->
+					
+					<!-- Doctor Report Dropdown -->
+					<div class="col-md-3">
+					    <select class="form-select" id="reportDoctor">
+					        <option value="">Select Doctor</option>
+					        <option value="Dr.Ravi">Dr.Ravi</option>
+					        <option value="Dr. Ravi">Dr. Ravi</option>
+					        <option value="Dr.Raj">Dr.Raj</option>
+					        <option value="Dr.Praveen">Dr.Praveen</option>
+					        <option value="Dr.prashanth">Dr.prashanth</option>
+					        <option value="Dr.Anil">Dr.Anil</option>
+					    </select>
+					</div>
                     <div class="col-md-2">
-                        <button class="btn btn-outline-primary w-100" id="doctorReport">
+                        <button type="button"
+                                class="btn btn-outline-primary w-100"
+                                id="doctorReport">
                             By Doctor
                         </button>
                     </div>
 
+                    <!-- Doctor Count -->
                     <div class="col-md-3">
-                        <button class="btn btn-outline-secondary w-100" id="doctorCountReport">
+                        <button class="btn btn-outline-secondary w-100"
+                                id="doctorCountReport">
                             Patient Count by Doctor
                         </button>
                     </div>
 
-                    <!-- Department Count Button -->
+                    <!-- Department Count -->
                     <div class="col-md-3">
-                        <button class="btn btn-outline-success w-100" id="departmentCountReport">
+                        <button class="btn btn-outline-success w-100"
+                                id="departmentCountReport">
                             Patient Count by Department
                         </button>
                     </div>
 
+                    <!-- Show All -->
                     <div class="col-md-2">
                         <button class="btn btn-outline-dark w-100" id="showAll">
                             Show All
